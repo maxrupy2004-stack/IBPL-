@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow – Smart Student Planner</title>
+  <meta name="description" content="A smart, interactive study planner to manage tasks, schedules, and study sessions with analytics and Pomodoro timer." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-text">
+        <span class="brand-name">StudyFlow</span>
+        <span class="brand-sub">Smart Planner</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Dashboard</span>
+        <span class="nav-indicator"></span>
+      </a>
+      <a href="#" class="nav-item" data-page="subjects" id="nav-subjects">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">Subjects</span>
+        <span class="nav-indicator"></span>
+      </a>
+      <a href="#" class="nav-item" data-page="tasks" id="nav-tasks">
+        <span class="nav-icon">✅</span>
+        <span class="nav-label">Tasks</span>
+        <span class="nav-badge" id="pending-badge">0</span>
+        <span class="nav-indicator"></span>
+      </a>
+      <a href="#" class="nav-item" data-page="schedule" id="nav-schedule">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Schedule</span>
+        <span class="nav-indicator"></span>
+      </a>
+      <a href="#" class="nav-item" data-page="timer" id="nav-timer">
+        <span class="nav-icon">⏱️</span>
+        <span class="nav-label">Pomodoro</span>
+        <span class="nav-indicator"></span>
+      </a>
+      <a href="#" class="nav-item" data-page="progress" id="nav-progress">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Progress</span>
+        <span class="nav-indicator"></span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="streak-widget" id="streak-widget">
+        <span class="streak-fire">🔥</span>
+        <div class="streak-info">
+          <span class="streak-count" id="sidebar-streak">0</span>
+          <span class="streak-label">day streak</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Hamburger -->
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <!-- Main Content -->
+  <main class="main-content" id="main-content">
+
+    <!-- ── DASHBOARD ── -->
+    <section class="page active" id="page-dashboard">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Good <span id="greeting-time">Morning</span>! 👋</h1>
+          <p class="page-subtitle" id="today-date">Loading...</p>
+        </div>
+        <button class="btn btn-primary" id="quick-add-task-btn">
+          <span>+</span> Quick Add Task
+        </button>
+      </header>
+
+      <!-- Stats Row -->
+      <div class="stats-grid">
+        <div class="stat-card" id="stat-total">
+          <div class="stat-icon purple">📝</div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-total-val">0</span>
+            <span class="stat-label">Total Tasks</span>
+          </div>
+          <div class="stat-glow purple"></div>
+        </div>
+        <div class="stat-card" id="stat-completed">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-completed-val">0</span>
+            <span class="stat-label">Completed</span>
+          </div>
+          <div class="stat-glow green"></div>
+        </div>
+        <div class="stat-card" id="stat-due">
+          <div class="stat-icon orange">⚡</div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-due-val">0</span>
+            <span class="stat-label">Due Today</span>
+          </div>
+          <div class="stat-glow orange"></div>
+        </div>
+        <div class="stat-card" id="stat-hours">
+          <div class="stat-icon cyan">⏱️</div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-hours-val">0</span>
+            <span class="stat-label">Study Hours</span>
+          </div>
+          <div class="stat-glow cyan"></div>
+        </div>
+      </div>
+
+      <!-- Chart + Tasks Row -->
+      <div class="dashboard-grid">
+        <div class="glass-card chart-card">
+          <div class="card-header">
+            <h2>Study Activity</h2>
+            <span class="card-sub">Last 7 days</span>
+          </div>
+          <div class="chart-container" id="activity-chart">
+            <div class="chart-bars" id="chart-bars"></div>
+            <div class="chart-labels" id="chart-labels"></div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <h2>Today's Tasks</h2>
+            <a href="#" class="card-link" data-page="tasks">View All →</a>
+          </div>
+          <div class="task-mini-list" id="today-tasks-list">
+            <div class="empty-state-mini">No tasks for today 🎉</div>
+          </div>
+        </div>
+
+        <div class="glass-card progress-overview-card">
+          <div class="card-header">
+            <h2>Overall Progress</h2>
+            <span class="card-sub" id="progress-pct-label">0%</span>
+          </div>
+          <div class="progress-ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 120 120">
+              <circle class="progress-ring-bg" cx="60" cy="60" r="50"/>
+              <circle class="progress-ring-fill" id="main-progress-ring" cx="60" cy="60" r="50"
+                stroke-dasharray="314" stroke-dashoffset="314"/>
+            </svg>
+            <div class="progress-ring-center">
+              <span id="ring-pct">0%</span>
+              <small>completed</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SUBJECTS ── -->
+    <section class="page" id="page-subjects">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Subjects</h1>
+          <p class="page-subtitle">Manage your study subjects</p>
+        </div>
+        <button class="btn btn-primary" id="add-subject-btn">+ Add Subject</button>
+      </header>
+      <div class="subjects-grid" id="subjects-grid">
+        <div class="loading-spinner">Loading...</div>
+      </div>
+    </section>
+
+    <!-- ── TASKS ── -->
+    <section class="page" id="page-tasks">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Tasks</h1>
+          <p class="page-subtitle">Track your assignments & homework</p>
+        </div>
+        <button class="btn btn-primary" id="add-task-btn">+ Add Task</button>
+      </header>
+
+      <div class="filters-bar">
+        <div class="filter-group">
+          <label>Subject</label>
+          <select id="filter-subject" class="filter-select">
+            <option value="">All Subjects</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Priority</label>
+          <select id="filter-priority" class="filter-select">
+            <option value="">All</option>
+            <option value="high">🔴 High</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Status</label>
+          <select id="filter-status" class="filter-select">
+            <option value="">All</option>
+            <option value="pending">Pending</option>
+            <option value="in_progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <button class="btn btn-ghost" id="clear-filters-btn">Clear</button>
+      </div>
+
+      <div class="tasks-list" id="tasks-list">
+        <div class="loading-spinner">Loading...</div>
+      </div>
+    </section>
+
+    <!-- ── SCHEDULE ── -->
+    <section class="page" id="page-schedule">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Weekly Schedule</h1>
+          <p class="page-subtitle">Plan your study time blocks</p>
+        </div>
+        <button class="btn btn-primary" id="add-block-btn">+ Add Block</button>
+      </header>
+      <div class="schedule-grid-wrap">
+        <div class="schedule-grid" id="schedule-grid"></div>
+      </div>
+    </section>
+
+    <!-- ── TIMER ── -->
+    <section class="page" id="page-timer">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Pomodoro Timer</h1>
+          <p class="page-subtitle">Focus sessions with smart breaks</p>
+        </div>
+      </header>
+      <div class="timer-layout">
+        <div class="glass-card timer-card">
+          <div class="timer-mode-tabs">
+            <button class="timer-tab active" data-duration="25" id="tab-work">Focus</button>
+            <button class="timer-tab" data-duration="5" id="tab-short">Short Break</button>
+            <button class="timer-tab" data-duration="15" id="tab-long">Long Break</button>
+          </div>
+
+          <div class="timer-display-wrap">
+            <svg class="timer-ring-svg" viewBox="0 0 240 240">
+              <circle class="timer-ring-bg" cx="120" cy="120" r="100"/>
+              <circle class="timer-ring-progress" id="timer-ring" cx="120" cy="120" r="100"
+                stroke-dasharray="628" stroke-dashoffset="0"/>
+            </svg>
+            <div class="timer-display">
+              <span class="timer-digits" id="timer-digits">25:00</span>
+              <span class="timer-phase" id="timer-phase">Focus Time</span>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button class="timer-btn secondary" id="timer-reset-btn">↺ Reset</button>
+            <button class="timer-btn primary" id="timer-start-btn">▶ Start</button>
+            <button class="timer-btn secondary" id="timer-skip-btn">⏭ Skip</button>
+          </div>
+
+          <div class="timer-subject-select">
+            <label>Studying:</label>
+            <select id="timer-subject-select" class="filter-select">
+              <option value="">-- Select Subject --</option>
+            </select>
+          </div>
+
+          <div class="timer-sessions-count">
+            Sessions today: <strong id="sessions-today">0</strong>
+          </div>
+        </div>
+
+        <div class="glass-card timer-history-card">
+          <div class="card-header">
+            <h2>Recent Sessions</h2>
+          </div>
+          <div class="sessions-list" id="sessions-list">
+            <div class="empty-state-mini">No sessions yet. Start focusing! 🚀</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PROGRESS ── -->
+    <section class="page" id="page-progress">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Progress & Analytics</h1>
+          <p class="page-subtitle">Track your study performance</p>
+        </div>
+      </header>
+
+      <div class="progress-cards-grid">
+        <div class="glass-card">
+          <div class="card-header"><h2>🔥 Study Streak</h2></div>
+          <div class="streak-display">
+            <span class="streak-big" id="streak-big">0</span>
+            <span class="streak-unit">days</span>
+          </div>
+          <p class="streak-msg" id="streak-msg">Start your first session!</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header"><h2>⏱️ Total Study Time</h2></div>
+          <div class="streak-display">
+            <span class="streak-big" id="total-hours-big">0</span>
+            <span class="streak-unit">hours</span>
+          </div>
+          <p class="streak-msg">Across all subjects</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header"><h2>✅ Completion Rate</h2></div>
+          <div class="streak-display">
+            <span class="streak-big" id="completion-rate-big">0%</span>
+          </div>
+          <p class="streak-msg" id="completion-msg">0 of 0 tasks done</p>
+        </div>
+      </div>
+
+      <!-- Weekly Bar Chart -->
+      <div class="glass-card chart-card-full">
+        <div class="card-header">
+          <h2>Study Hours This Week</h2>
+          <span class="card-sub">Minutes per day</span>
+        </div>
+        <div class="chart-container-full" id="progress-chart"></div>
+      </div>
+
+      <!-- Per-Subject Progress -->
+      <div class="glass-card">
+        <div class="card-header"><h2>Subject Progress</h2></div>
+        <div class="subject-progress-list" id="subject-progress-list">
+          <div class="loading-spinner">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── MODALS ── -->
+
+  <!-- Subject Modal -->
+  <div class="modal-overlay" id="subject-modal">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h2 id="subject-modal-title">Add Subject</h2>
+        <button class="modal-close" id="subject-modal-close">✕</button>
+      </div>
+      <form id="subject-form">
+        <input type="hidden" id="subject-edit-id" />
+        <div class="form-group">
+          <label>Subject Name *</label>
+          <input type="text" id="subject-name" class="form-input" placeholder="e.g. Mathematics" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Color</label>
+            <div class="color-picker-row">
+              <input type="color" id="subject-color" class="color-input" value="#7c3aed" />
+              <div class="color-swatches" id="color-swatches"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Icon</label>
+            <div class="icon-picker" id="icon-picker"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="subject-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h2 id="task-modal-title">Add Task</h2>
+        <button class="modal-close" id="task-modal-close">✕</button>
+      </div>
+      <form id="task-form">
+        <input type="hidden" id="task-edit-id" />
+        <div class="form-group">
+          <label>Task Title *</label>
+          <input type="text" id="task-title" class="form-input" placeholder="e.g. Complete Chapter 5 exercises" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Subject</label>
+            <select id="task-subject" class="form-input">
+              <option value="">None</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" id="task-due-date" class="form-input" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="task-priority" class="form-input">
+              <option value="low">🟢 Low</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="task-status" class="form-input">
+              <option value="pending">Pending</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea id="task-notes" class="form-input" rows="3" placeholder="Additional notes..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="task-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Schedule Block Modal -->
+  <div class="modal-overlay" id="schedule-modal">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h2>Add Study Block</h2>
+        <button class="modal-close" id="schedule-modal-close">✕</button>
+      </div>
+      <form id="schedule-form">
+        <div class="form-group">
+          <label>Subject</label>
+          <select id="block-subject" class="form-input">
+            <option value="">None</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Label (optional)</label>
+          <input type="text" id="block-label" class="form-input" placeholder="e.g. Revision" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Day</label>
+            <select id="block-day" class="form-input">
+              <option value="0">Monday</option>
+              <option value="1">Tuesday</option>
+              <option value="2">Wednesday</option>
+              <option value="3">Thursday</option>
+              <option value="4">Friday</option>
+              <option value="5">Saturday</option>
+              <option value="6">Sunday</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Hour (0–23)</label>
+            <input type="number" id="block-start" class="form-input" min="0" max="23" value="9" />
+          </div>
+          <div class="form-group">
+            <label>End Hour (0–23)</label>
+            <input type="number" id="block-end" class="form-input" min="0" max="23" value="10" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="schedule-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
